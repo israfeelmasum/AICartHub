@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout – AICartHub</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo"><span class="logo-icon">🛒</span><div><div class="logo-text">AICartHub</div><span class="logo-sub">Smart Shopping, Powered by AI</span></div></a>
+    <div class="nav-links"><a href="/">Home</a><a href="/products">Products</a></div>
+    <a href="/products" class="nav-cart">← Continue Shopping</a>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="section-header" style="margin-bottom:2rem;">
+      <h2>Checkout</h2>
+      <p>Complete your order — we ship worldwide</p>
+    </div>
+
+    <div id="emptyCart" style="display:none;text-align:center;padding:4rem;">
+      <div style="font-size:4rem;margin-bottom:1rem;">🛒</div>
+      <h3 style="color:var(--green-dark);">Your cart is empty!</h3>
+      <a href="/products" class="btn-primary" style="display:inline-block;margin-top:1.5rem;">Browse Products</a>
+    </div>
+
+    <form id="checkoutForm" action="/place-order" method="POST">
+      <input type="hidden" name="items" id="itemsInput">
+      <div class="checkout-layout">
+        <div>
+          <div class="form-card" style="margin-bottom:1.5rem;">
+            <h2>📦 Order Items</h2>
+            <div id="orderItemsList" style="margin-bottom:1rem;"></div>
+            <div style="border-top:2px solid var(--border);padding-top:1rem;display:flex;justify-content:space-between;font-size:1.1rem;font-weight:800;color:var(--green-dark);">
+              <span>Total Amount</span>
+              <span id="orderTotal">$0.00</span>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <h2>👤 Delivery Information</h2>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="customer_name" placeholder="Your full name" required>
+              </div>
+              <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" name="customer_phone" placeholder="+1 234 567 8900" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" name="customer_email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+              <label>Country</label>
+              <select name="country">
+                <option value="United States">🇺🇸 United States</option>
+                <option value="United Kingdom">🇬🇧 United Kingdom</option>
+                <option value="Canada">🇨🇦 Canada</option>
+                <option value="Australia">🇦🇺 Australia</option>
+                <option value="Germany">🇩🇪 Germany</option>
+                <option value="France">🇫🇷 France</option>
+                <option value="Italy">🇮🇹 Italy</option>
+                <option value="Spain">🇪🇸 Spain</option>
+                <option value="Netherlands">🇳🇱 Netherlands</option>
+                <option value="UAE">🇦🇪 UAE</option>
+                <option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
+                <option value="Qatar">🇶🇦 Qatar</option>
+                <option value="Malaysia">🇲🇾 Malaysia</option>
+                <option value="Singapore">🇸🇬 Singapore</option>
+                <option value="India">🇮🇳 India</option>
+                <option value="Japan">🇯🇵 Japan</option>
+                <option value="Other">🌍 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Full Delivery Address *</label>
+              <textarea name="customer_address" rows="3" placeholder="Street address, city, state / province, ZIP code" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Special Notes (Optional)</label>
+              <textarea name="notes" rows="2" placeholder="Any special delivery instructions..."></textarea>
+            </div>
+            <button type="submit" class="btn-checkout" style="font-size:1.05rem;padding:16px;">
+              ✅ Place Order Now
+            </button>
+          </div>
+        </div>
+
+        <div class="order-summary">
+          <h3>Order Summary</h3>
+          <div id="summaryItems"></div>
+          <div style="border-top:2px solid var(--border);margin-top:1rem;padding-top:1rem;">
+            <div class="summary-item"><span>Subtotal</span><span id="summarySubtotal">$0.00</span></div>
+            <div class="summary-item"><span>Shipping</span><span style="color:var(--green);font-weight:700;">To be confirmed</span></div>
+            <div class="summary-item summary-total"><span>Total</span><span id="summaryTotal">$0.00</span></div>
+          </div>
+          <div style="background:#f0f7f0;border-radius:10px;padding:1rem;margin-top:1rem;font-size:.82rem;color:var(--text-muted);line-height:1.8;">
+            ✅ Quality guaranteed on every order<br>
+            💳 Payment on delivery available<br>
+            📞 We confirm your order within 24hrs<br>
+            🌍 Worldwide shipping available
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+const productsMap = {{ products_map|safe }};
+let cart = JSON.parse(localStorage.getItem('acCart') || '[]');
+
+function renderCheckout() {
+  if (!cart.length) {
+    document.getElementById('emptyCart').style.display = 'block';
+    document.getElementById('checkoutForm').style.display = 'none';
+    return;
+  }
+  const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  document.getElementById('itemsInput').value = JSON.stringify(
+    cart.map(i => ({ product_id: i.id, name: i.name, price: i.price, qty: i.qty, unit: i.unit }))
+  );
+  document.getElementById('orderTotal').textContent = '$' + total.toFixed(2);
+  document.getElementById('summarySubtotal').textContent = '$' + total.toFixed(2);
+  document.getElementById('summaryTotal').textContent = '$' + total.toFixed(2);
+
+  document.getElementById('orderItemsList').innerHTML = cart.map(i => `
+    <div style="display:flex;align-items:center;gap:1rem;padding:.75rem;background:#f8faf8;border-radius:10px;margin-bottom:.5rem;">
+      <span style="font-size:2rem;">${i.emoji}</span>
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:.9rem;">${i.name}</div>
+        <div style="font-size:.82rem;color:var(--text-muted);">${i.qty} ${i.unit} × $${i.price.toFixed(2)}</div>
+      </div>
+      <div style="font-weight:800;color:var(--green-dark);">$${(i.price*i.qty).toFixed(2)}</div>
+    </div>`).join('');
+
+  document.getElementById('summaryItems').innerHTML = cart.map(i => `
+    <div class="summary-item">
+      <span>${i.emoji} ${i.name} ×${i.qty}</span>
+      <span>$${(i.price*i.qty).toFixed(2)}</span>
+    </div>`).join('');
+}
+
+document.getElementById('checkoutForm').addEventListener('submit', function() {
+  localStorage.removeItem('acCart');
+});
+
+renderCheckout();
+</script>
+</body>
+</html>

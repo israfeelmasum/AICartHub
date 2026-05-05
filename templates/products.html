@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Products – AICartHub</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <span class="logo-icon">🛒</span>
+      <div><div class="logo-text">AICartHub</div><span class="logo-sub">Smart Shopping, Powered by AI</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/products">All Products</a>
+      <a href="/products?category=electronics">Electronics</a>
+      <a href="/products?category=clothing">Clothing</a>
+      <a href="/products?category=home">Home & Garden</a>
+    </div>
+    <button class="nav-cart" onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>All Products</h2>
+      <p>Quality products for everyone, shipped worldwide</p>
+    </div>
+    <div class="cat-tabs">
+      <a href="/products" class="cat-tab {% if not category %}active{% endif %}">🌟 All</a>
+      <a href="/products?category=electronics" class="cat-tab {% if category=='electronics' %}active{% endif %}">⚡ Electronics</a>
+      <a href="/products?category=clothing" class="cat-tab {% if category=='clothing' %}active{% endif %}">👗 Clothing</a>
+      <a href="/products?category=home" class="cat-tab {% if category=='home' %}active{% endif %}">🏡 Home & Garden</a>
+      {% for cat in all_categories %}
+        {% if cat not in ['electronics','clothing','home'] %}
+        <a href="/products?category={{ cat }}" class="cat-tab {% if category==cat %}active{% endif %}">📦 {{ cat|title }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="product-grid">
+      {% for p in products %}
+      <div class="product-card" onclick="location.href='/product/{{ p.id }}'">
+        <div class="product-img">
+          {% if p.image_url %}
+          <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy" onerror="this.style.display='none'">
+          {% else %}
+          <span class="fallback-emoji">{{ p.image_emoji }}</span>
+          {% endif %}
+        </div>
+        <div class="product-body">
+          <div class="product-category">{{ p.category|upper }}</div>
+          <div class="product-name">{{ p.name }}</div>
+          <div class="product-desc">{{ p.description[:80] }}...</div>
+          <div class="product-footer">
+            <div class="product-price">${{ "%.2f"|format(p.price) }} <span>/ {{ p.unit }}</span></div>
+            <button class="btn-add" onclick="event.stopPropagation(); addToCart({{ p.id }}, '{{ p.name }}', {{ p.price }}, '{{ p.unit }}', '{{ p.image_emoji }}')">Add +</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header"><h3>🛒 Your Cart</h3><button class="cart-close" onclick="toggleCart()">✕</button></div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+    <button class="btn-checkout" onclick="goToCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<button class="chat-toggle" onclick="toggleChat()"><span id="chatIcon">🤖</span><span class="chat-badge">AI</span></button>
+<div class="chat-widget" id="chatWidget">
+  <div class="chat-wh">
+    <div class="chat-wh-info">
+      <div class="chat-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:1.4rem;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;">🤖</div>
+      <div><div class="chat-wh-name">ShopBot AI</div><div class="chat-online">● Online — reply in seconds</div></div>
+    </div>
+    <button class="chat-x" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg msg-bot"><div class="msg-bubble">Looking for something specific? Ask me and I'll help you find it! 🛍️</div></div>
+  </div>
+  <div class="chat-input-area">
+    <input class="chat-input" id="chatInput" placeholder="Ask about any product..." onkeydown="if(event.key==='Enter') sendMessage()">
+    <button class="chat-send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<script>
+let cart=JSON.parse(localStorage.getItem('acCart')||'[]');
+let sessionId=localStorage.getItem('acSession')||'sess_'+Math.random().toString(36).substr(2,9);
+localStorage.setItem('acSession',sessionId);
+function updateCartUI(){const count=cart.reduce((s,i)=>s+i.qty,0);document.getElementById('cartCount').textContent=count;const items=document.getElementById('cartItems'),footer=document.getElementById('cartFooter'),total=cart.reduce((s,i)=>s+i.price*i.qty,0);if(!cart.length){items.innerHTML='<div class="cart-empty"><div class="empty-icon">🛒</div><p>Cart is empty</p></div>';footer.style.display='none';return;}footer.style.display='block';document.getElementById('cartTotal').textContent='$'+total.toFixed(2);items.innerHTML=cart.map((item,i)=>`<div class="cart-item"><div class="cart-item-emoji">${item.emoji}</div><div class="cart-item-info"><div class="cart-item-name">${item.name}</div><div class="cart-item-price">$${(item.price*item.qty).toFixed(2)}</div></div><div class="qty-control"><button class="qty-btn" onclick="changeQty(${i},-1)">−</button><span class="qty-val">${item.qty}</span><button class="qty-btn" onclick="changeQty(${i},1)">+</button></div></div>`).join('');localStorage.setItem('acCart',JSON.stringify(cart));}
+function addToCart(id,name,price,unit,emoji){const e=cart.find(i=>i.id===id);if(e)e.qty++;else cart.push({id,name,price,unit,emoji,qty:1});updateCartUI();toggleCart(true);}
+function changeQty(idx,delta){cart[idx].qty+=delta;if(cart[idx].qty<=0)cart.splice(idx,1);updateCartUI();}
+function toggleCart(fo){const s=document.getElementById('cartSidebar'),o=document.getElementById('cartOverlay'),open=s.classList.contains('open');if(fo===true||!open){s.classList.add('open');o.classList.add('open');}else{s.classList.remove('open');o.classList.remove('open');}}
+function goToCheckout(){if(!cart.length){alert('Add items first!');return;}localStorage.setItem('acCart',JSON.stringify(cart));window.location.href='/checkout';}
+let chatOpen=false;
+function toggleChat(){chatOpen=!chatOpen;const w=document.getElementById('chatWidget'),i=document.getElementById('chatIcon');if(chatOpen){w.classList.add('open');i.textContent='✕';}else{w.classList.remove('open');i.textContent='🤖';}}
+async function sendMessage(){const input=document.getElementById('chatInput');const msg=input.value.trim();if(!msg)return;input.value='';appendMsg(msg,'user');showTyping();try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,session_id:sessionId})});const d=await r.json();hideTyping();appendMsg(d.response,'bot');}catch{hideTyping();appendMsg('Connection error. Please try again.','bot');}}
+function appendMsg(t,w){const b=document.getElementById('chatMessages'),d=document.createElement('div');d.className=`msg msg-${w}`;d.innerHTML=`<div class="msg-bubble">${t.replace(/\n/g,'<br>')}</div>`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+let td;function showTyping(){const b=document.getElementById('chatMessages');td=document.createElement('div');td.className='msg msg-bot';td.innerHTML='<div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>';b.appendChild(td);b.scrollTop=b.scrollHeight;}
+function hideTyping(){if(td){td.remove();td=null;}}
+updateCartUI();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – AICartHub Admin</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <h2>🛒 AICartHub</h2>
+      <p>Admin Panel</p>
+    </div>
+    <nav class="admin-nav">
+      <a href="/admin/dashboard" class="active"><span class="icon">📊</span> Dashboard</a>
+      <a href="/admin/orders"><span class="icon">📦</span> Orders</a>
+      <a href="/admin/products"><span class="icon">🏷️</span> Products</a>
+      <a href="/admin/chats"><span class="icon">🤖</span> AI Chat Logs</a>
+      <a href="/" target="_blank"><span class="icon">🌐</span> View Store</a>
+      <a href="/admin/logout" style="margin-top:auto;color:rgba(255,255,255,.6);"><span class="icon">🚪</span> Logout</a>
+    </nav>
+  </aside>
+  <main class="admin-content">
+    <div class="admin-header">
+      <h1>Dashboard</h1>
+      <p>Welcome back! Here is your store overview.</p>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value">{{ total_orders }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" style="color:#856404;">{{ pending_orders }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Confirmed</div>
+        <div class="stat-value" style="color:#155724;">{{ confirmed_orders }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" style="font-size:1.4rem;">${{ "%.2f"|format(revenue) }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏷️</div>
+        <div class="stat-label">Products</div>
+        <div class="stat-value">{{ total_products }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🤖</div>
+        <div class="stat-label">AI Chats</div>
+        <div class="stat-value">{{ chat_count }}</div>
+      </div>
+    </div>
+
+    <div class="admin-table">
+      <div class="admin-table-header">
+        <h3>Recent Orders</h3>
+        <a href="/admin/orders" style="font-size:.85rem;color:var(--green);text-decoration:none;font-weight:600;">View All →</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Country</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in recent_orders %}
+          <tr>
+            <td><strong style="color:var(--green-dark);">{{ o.order_number }}</strong></td>
+            <td>{{ o.customer_name }}</td>
+            <td>{{ o.customer_phone }}</td>
+            <td>{{ o.country }}</td>
+            <td><strong>${{ "%.2f"|format(o.total_amount or 0) }}</strong></td>
+            <td><span class="status-badge status-{{ o.status }}">{{ o.status }}</span></td>
+            <td style="color:var(--text-muted);font-size:.82rem;">{{ o.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">No orders yet. Share your store to get started!</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

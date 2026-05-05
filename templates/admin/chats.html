@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chat Logs – AICartHub Admin</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-logo"><h2>🛒 AICartHub</h2><p>Admin Panel</p></div>
+    <nav class="admin-nav">
+      <a href="/admin/dashboard"><span class="icon">📊</span> Dashboard</a>
+      <a href="/admin/orders"><span class="icon">📦</span> Orders</a>
+      <a href="/admin/products"><span class="icon">🏷️</span> Products</a>
+      <a href="/admin/chats" class="active"><span class="icon">🤖</span> AI Chat Logs</a>
+      <a href="/" target="_blank"><span class="icon">🌐</span> View Store</a>
+      <a href="/admin/logout"><span class="icon">🚪</span> Logout</a>
+    </nav>
+  </aside>
+  <main class="admin-content">
+    <div class="admin-header">
+      <h1>AI Chat Logs</h1>
+      <p>Last 100 ShopBot conversations with customers</p>
+    </div>
+
+    <div class="admin-table">
+      <div class="admin-table-header">
+        <h3>{{ chats|length }} Conversation(s)</h3>
+        <span style="font-size:.82rem;color:var(--text-muted);">Powered by Ollama AI (local)</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Session</th>
+            <th>Customer Message</th>
+            <th>ShopBot Reply</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in chats %}
+          <tr>
+            <td style="font-size:.75rem;color:var(--text-muted);font-family:monospace;">{{ c.session_id[:12] }}…</td>
+            <td>
+              <div style="background:#f0f7f0;border-radius:8px;padding:.6rem;font-size:.85rem;max-width:280px;">
+                {{ c.user_message[:120] }}{% if c.user_message|length > 120 %}…{% endif %}
+              </div>
+            </td>
+            <td>
+              <div style="background:#f8faf8;border-radius:8px;padding:.6rem;font-size:.82rem;color:var(--text-muted);max-width:320px;">
+                {{ c.bot_response[:150] }}{% if c.bot_response|length > 150 %}…{% endif %}
+              </div>
+            </td>
+            <td style="font-size:.78rem;color:var(--text-muted);white-space:nowrap;">{{ c.created_at.strftime('%d %b %Y') }}<br>{{ c.created_at.strftime('%I:%M %p') }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:3rem;">No chat logs yet. Conversations will appear here once customers use the AI chat.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

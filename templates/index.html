@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AICartHub – Shop Anything, Anywhere</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">
+      <span class="logo-icon">🛒</span>
+      <div>
+        <div class="logo-text">AICartHub</div>
+        <span class="logo-sub">Smart Shopping, Powered by AI</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/products">All Products</a>
+      <a href="/products?category=electronics">Electronics</a>
+      <a href="/products?category=clothing">Clothing</a>
+      <a href="/products?category=home">Home & Garden</a>
+    </div>
+    <button class="nav-cart" onclick="toggleCart()">
+      🛒 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🌍 WORLDWIDE DELIVERY</div>
+    <div class="hero-emojis">🎧 👕 🪴</div>
+    <h1>Shop <span>Anything</span>, Ship Anywhere</h1>
+    <p>Electronics, Clothing, Home & Garden — quality products for everyone, delivered worldwide. AI-powered support 24/7.</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-primary">🛒 Shop Now</a>
+      <a href="/products" class="btn-outline">View All Products</a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES BAR -->
+<div class="features-bar">
+  <div class="features-inner">
+    <div class="feature-item">✅ Quality Guaranteed</div>
+    <div class="feature-item">🌍 Ships Worldwide</div>
+    <div class="feature-item">🤖 AI Support 24/7</div>
+    <div class="feature-item">⏰ Order Anytime</div>
+    <div class="feature-item">💳 Pay on Delivery</div>
+  </div>
+</div>
+
+<!-- PRODUCT SECTIONS -->
+<section class="section" id="products">
+  <div class="section-inner">
+
+    {% set cat_meta = {
+      'electronics': {'icon': '⚡', 'label': 'Electronics', 'badge': 'Best Seller', 'color': '#1565c0'},
+      'clothing':    {'icon': '👗', 'label': 'Clothing',    'badge': 'New Arrivals', 'color': '#6a1b9a'},
+      'home':        {'icon': '🏡', 'label': 'Home & Garden','badge': 'Popular',    'color': '#2e7d32'},
+    } %}
+
+    {% for cat, products in categories.items() %}
+    {% set meta = cat_meta.get(cat, {'icon': '📦', 'label': cat|title, 'badge': 'Featured', 'color': '#1a7a4a'}) %}
+    <div class="section-header">
+      <div class="tag">{{ meta.icon }} {{ "%02d"|format(loop.index) }} — {{ meta.label|upper }}</div>
+      <h2>{{ meta.label }}</h2>
+    </div>
+    <div class="product-grid" style="margin-bottom: 3.5rem;">
+      {% for p in products %}
+      <div class="product-card" onclick="location.href='/product/{{ p.id }}'">
+        <div class="product-img">
+          {% if p.image_url %}
+          <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy" onerror="this.style.display='none'">
+          {% else %}
+          <span class="fallback-emoji">{{ p.image_emoji }}</span>
+          {% endif %}
+          <span class="product-badge" style="background:{{ meta.color }};">{{ meta.badge }}</span>
+        </div>
+        <div class="product-body">
+          <div class="product-category" style="color:{{ meta.color }};">{{ meta.label }}</div>
+          <div class="product-name">{{ p.name }}</div>
+          <div class="product-desc">{{ p.description[:90] }}...</div>
+          <div class="product-footer">
+            <div class="product-price">${{ "%.2f"|format(p.price) }} <span>/ {{ p.unit }}</span></div>
+            <button class="btn-add" onclick="event.stopPropagation(); addToCart({{ p.id }}, '{{ p.name }}', {{ p.price }}, '{{ p.unit }}', '{{ p.image_emoji }}')">Add +</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="section" style="background: linear-gradient(135deg, #e8f5e9, #f1f8e9); padding: 3rem 2rem;">
+  <div class="section-inner">
+    <div class="section-header">
+      <h2>Why Choose AICartHub?</h2>
+      <p>Built for small businesses and global shoppers alike</p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:1.5rem;">
+      <div style="background:white;border-radius:14px;padding:1.5rem;text-align:center;border:1px solid #c8e6c9;">
+        <div style="font-size:2.5rem;margin-bottom:.75rem;">🤖</div>
+        <h4 style="color:#1a7a4a;margin-bottom:.5rem;">AI-Powered Chat</h4>
+        <p style="font-size:.85rem;color:#5a6a5a;">Get instant answers about any product from our AI assistant — no waiting, no hold music.</p>
+      </div>
+      <div style="background:white;border-radius:14px;padding:1.5rem;text-align:center;border:1px solid #c8e6c9;">
+        <div style="font-size:2.5rem;margin-bottom:.75rem;">🌍</div>
+        <h4 style="color:#1a7a4a;margin-bottom:.5rem;">Ships Worldwide</h4>
+        <p style="font-size:.85rem;color:#5a6a5a;">We deliver to customers in over 100 countries. Wherever you are, we get it to you.</p>
+      </div>
+      <div style="background:white;border-radius:14px;padding:1.5rem;text-align:center;border:1px solid #c8e6c9;">
+        <div style="font-size:2.5rem;margin-bottom:.75rem;">✅</div>
+        <h4 style="color:#1a7a4a;margin-bottom:.5rem;">Quality Checked</h4>
+        <p style="font-size:.85rem;color:#5a6a5a;">Every product is quality verified before shipping. Not satisfied? We make it right.</p>
+      </div>
+      <div style="background:white;border-radius:14px;padding:1.5rem;text-align:center;border:1px solid #c8e6c9;">
+        <div style="font-size:2.5rem;margin-bottom:.75rem;">⏰</div>
+        <h4 style="color:#1a7a4a;margin-bottom:.5rem;">24/7 Ordering</h4>
+        <p style="font-size:.85rem;color:#5a6a5a;">Our store never closes. Order at 3am or 3pm — we process every order within 24 hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo">🛒 AICartHub</div>
+      <p style="font-size:.85rem;margin-bottom:1rem;">Global e-commerce for small businesses. Sell anything to anyone, powered by local AI — no cloud fees.</p>
+      <p style="font-size:.85rem;">📧 hello@aicarthub.com</p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="/products?category=electronics">Electronics</a></li>
+        <li><a href="/products?category=clothing">Clothing</a></li>
+        <li><a href="/products?category=home">Home & Garden</a></li>
+        <li><a href="/products">All Products</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Info</h4>
+      <ul>
+        <li><a href="/checkout">Checkout</a></li>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="/admin">Admin Panel</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2024 AICartHub. Built for small businesses worldwide.</div>
+</footer>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty</p></div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+    <button class="btn-checkout" onclick="goToCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- AI CHATBOT -->
+<button class="chat-toggle" onclick="toggleChat()">
+  <span id="chatIcon">🤖</span>
+  <span class="chat-badge">AI</span>
+</button>
+<div class="chat-widget" id="chatWidget">
+  <div class="chat-wh">
+    <div class="chat-wh-info">
+      <div class="chat-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;font-size:1.4rem;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;">🤖</div>
+      <div>
+        <div class="chat-wh-name">ShopBot AI</div>
+        <div class="chat-online">● Online — reply in seconds</div>
+      </div>
+    </div>
+    <button class="chat-x" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="quick-replies" id="quickReplies">
+    <span class="qr" onclick="sendQuick('What products do you have?')">What products?</span>
+    <span class="qr" onclick="sendQuick('What is your best seller?')">Best seller?</span>
+    <span class="qr" onclick="sendQuick('How do I place an order?')">How to order?</span>
+    <span class="qr" onclick="sendQuick('Do you ship worldwide?')">Worldwide shipping?</span>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg msg-bot">
+      <div class="msg-bubble">👋 Hi! I'm <strong>ShopBot</strong> — your AI shopping assistant.<br><br>Ask me anything about our products, prices, or how to order. I'm here 24/7!</div>
+      <div class="msg-time">Just now</div>
+    </div>
+  </div>
+  <div class="chat-input-area">
+    <input class="chat-input" id="chatInput" placeholder="Ask about a product..." onkeydown="if(event.key==='Enter') sendMessage()">
+    <button class="chat-send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem('acCart') || '[]');
+let sessionId = localStorage.getItem('acSession') || 'sess_' + Math.random().toString(36).substr(2,9);
+localStorage.setItem('acSession', sessionId);
+
+function updateCartUI() {
+  const count = cart.reduce((s,i) => s+i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+  const items = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  const total = cart.reduce((s,i) => s+i.price*i.qty, 0);
+  if (!cart.length) {
+    items.innerHTML = '<div class="cart-empty"><div class="empty-icon">🛒</div><p>Your cart is empty</p></div>';
+    footer.style.display = 'none'; return;
+  }
+  footer.style.display = 'block';
+  document.getElementById('cartTotal').textContent = '$' + total.toFixed(2);
+  items.innerHTML = cart.map((item,i) => `
+    <div class="cart-item">
+      <div class="cart-item-emoji">${item.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">$${(item.price*item.qty).toFixed(2)}</div>
+      </div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="changeQty(${i},-1)">−</button>
+        <span class="qty-val">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${i},1)">+</button>
+      </div>
+    </div>`).join('');
+  localStorage.setItem('acCart', JSON.stringify(cart));
+}
+
+function addToCart(id,name,price,unit,emoji) {
+  const e = cart.find(i=>i.id===id);
+  if (e) e.qty++; else cart.push({id,name,price,unit,emoji,qty:1});
+  updateCartUI(); toggleCart(true);
+}
+function changeQty(idx,delta) { cart[idx].qty+=delta; if(cart[idx].qty<=0) cart.splice(idx,1); updateCartUI(); }
+function toggleCart(fo) {
+  const s=document.getElementById('cartSidebar'),o=document.getElementById('cartOverlay');
+  const open=s.classList.contains('open');
+  if(fo===true||!open){s.classList.add('open');o.classList.add('open');}
+  else{s.classList.remove('open');o.classList.remove('open');}
+}
+function goToCheckout() {
+  if(!cart.length){alert('Please add items first!');return;}
+  localStorage.setItem('acCart',JSON.stringify(cart));
+  window.location.href='/checkout';
+}
+
+// ── CHATBOT ──
+let chatOpen = false;
+function toggleChat() {
+  chatOpen = !chatOpen;
+  const w=document.getElementById('chatWidget'), icon=document.getElementById('chatIcon');
+  if(chatOpen){w.classList.add('open');icon.textContent='✕';}
+  else{w.classList.remove('open');icon.textContent='🤖';}
+}
+function sendQuick(msg) {
+  document.getElementById('chatInput').value=msg;
+  sendMessage();
+  document.getElementById('quickReplies').style.display='none';
+}
+async function sendMessage() {
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim(); if(!msg) return;
+  input.value=''; appendMsg(msg,'user'); showTyping();
+  try {
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,session_id:sessionId})});
+    const data=await res.json(); hideTyping(); appendMsg(data.response,'bot');
+  } catch { hideTyping(); appendMsg('Connection error. Please try again.','bot'); }
+}
+function appendMsg(text,who) {
+  const box=document.getElementById('chatMessages');
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const div=document.createElement('div'); div.className=`msg msg-${who}`;
+  div.innerHTML=`<div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${now}</div>`;
+  box.appendChild(div); box.scrollTop=box.scrollHeight;
+}
+let typingDiv;
+function showTyping(){const b=document.getElementById('chatMessages');typingDiv=document.createElement('div');typingDiv.className='msg msg-bot';typingDiv.innerHTML='<div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>';b.appendChild(typingDiv);b.scrollTop=b.scrollHeight;}
+function hideTyping(){if(typingDiv){typingDiv.remove();typingDiv=null;}}
+
+updateCartUI();
+</script>
+</body>
+</html>

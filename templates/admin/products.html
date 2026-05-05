@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Products – AICartHub Admin</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-logo"><h2>🛒 AICartHub</h2><p>Admin Panel</p></div>
+    <nav class="admin-nav">
+      <a href="/admin/dashboard"><span class="icon">📊</span> Dashboard</a>
+      <a href="/admin/orders"><span class="icon">📦</span> Orders</a>
+      <a href="/admin/products" class="active"><span class="icon">🏷️</span> Products</a>
+      <a href="/admin/chats"><span class="icon">🤖</span> AI Chat Logs</a>
+      <a href="/" target="_blank"><span class="icon">🌐</span> View Store</a>
+      <a href="/admin/logout"><span class="icon">🚪</span> Logout</a>
+    </nav>
+  </aside>
+  <main class="admin-content">
+    <div class="admin-header">
+      <h1>Products</h1>
+      <p>Update stock levels and prices</p>
+    </div>
+
+    <div class="admin-table">
+      <div class="admin-table-header"><h3>All Products ({{ products|length }})</h3></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Unit</th>
+            <th>Status</th>
+            <th>Edit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:.75rem;">
+                <span style="font-size:1.8rem;">{{ p.image_emoji }}</span>
+                <div style="font-weight:600;">{{ p.name }}</div>
+              </div>
+            </td>
+            <td><span class="status-badge" style="background:#e8f5e9;color:var(--green-dark);">{{ p.category }}</span></td>
+            <td><strong style="color:var(--green-dark);">${{ "%.2f"|format(p.price) }}</strong></td>
+            <td>
+              <span style="font-weight:700;color:{% if p.stock < 10 %}#c0392b{% elif p.stock < 30 %}#856404{% else %}var(--green-dark){% endif %}">
+                {{ "%.0f"|format(p.stock) }}
+              </span>
+              {% if p.stock < 10 %}<span style="font-size:.72rem;color:#c0392b;margin-left:4px;">⚠️ Low</span>{% endif %}
+            </td>
+            <td style="color:var(--text-muted);">{{ p.unit }}</td>
+            <td>
+              {% if p.is_active %}
+              <span class="status-badge status-confirmed">Active</span>
+              {% else %}
+              <span class="status-badge status-cancelled">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              <button onclick="openModal({{ p.id }}, {{ p.price }}, {{ p.stock }})"
+                style="background:var(--green);color:white;border:none;padding:6px 14px;border-radius:6px;font-size:.82rem;cursor:pointer;font-weight:600;">
+                Edit
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:white;border-radius:16px;padding:2rem;width:360px;box-shadow:0 8px 40px rgba(0,0,0,.2);">
+    <h3 style="margin-bottom:1.5rem;color:var(--green-dark);">Update Product</h3>
+    <form id="editForm" method="POST">
+      <div class="form-group">
+        <label>Price ($)</label>
+        <input type="number" name="price" id="editPrice" step="0.01" min="0" required>
+      </div>
+      <div class="form-group">
+        <label>Stock</label>
+        <input type="number" name="stock" id="editStock" step="1" min="0" required>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button type="submit" style="flex:1;background:var(--green);color:white;border:none;padding:11px;border-radius:8px;font-weight:700;cursor:pointer;">Save</button>
+        <button type="button" onclick="closeModal()" style="flex:1;background:#f5f5f5;border:none;padding:11px;border-radius:8px;font-weight:600;cursor:pointer;">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openModal(id, price, stock) {
+  document.getElementById('editForm').action = `/admin/products/${id}/stock`;
+  document.getElementById('editPrice').value = price;
+  document.getElementById('editStock').value = stock;
+  document.getElementById('editModal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+</script>
+</body>
+</html>

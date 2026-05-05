@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orders – AICartHub Admin</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-logo"><h2>🛒 AICartHub</h2><p>Admin Panel</p></div>
+    <nav class="admin-nav">
+      <a href="/admin/dashboard"><span class="icon">📊</span> Dashboard</a>
+      <a href="/admin/orders" class="active"><span class="icon">📦</span> Orders</a>
+      <a href="/admin/products"><span class="icon">🏷️</span> Products</a>
+      <a href="/admin/chats"><span class="icon">🤖</span> AI Chat Logs</a>
+      <a href="/" target="_blank"><span class="icon">🌐</span> View Store</a>
+      <a href="/admin/logout"><span class="icon">🚪</span> Logout</a>
+    </nav>
+  </aside>
+  <main class="admin-content">
+    <div class="admin-header">
+      <h1>Orders</h1>
+      <p>View and manage all customer orders</p>
+    </div>
+
+    <div class="filter-tabs">
+      <a href="/admin/orders" class="filter-tab {% if not current_status %}active{% endif %}">All</a>
+      <a href="/admin/orders?status=pending"    class="filter-tab {% if current_status=='pending'    %}active{% endif %}">⏳ Pending</a>
+      <a href="/admin/orders?status=confirmed"  class="filter-tab {% if current_status=='confirmed'  %}active{% endif %}">✅ Confirmed</a>
+      <a href="/admin/orders?status=processing" class="filter-tab {% if current_status=='processing' %}active{% endif %}">⚙️ Processing</a>
+      <a href="/admin/orders?status=shipped"    class="filter-tab {% if current_status=='shipped'    %}active{% endif %}">🚚 Shipped</a>
+      <a href="/admin/orders?status=delivered"  class="filter-tab {% if current_status=='delivered'  %}active{% endif %}">🎉 Delivered</a>
+      <a href="/admin/orders?status=cancelled"  class="filter-tab {% if current_status=='cancelled'  %}active{% endif %}">❌ Cancelled</a>
+    </div>
+
+    <div class="admin-table">
+      <div class="admin-table-header"><h3>{{ orders|length }} Order(s)</h3></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Country</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td><strong style="color:var(--green-dark);font-size:.85rem;">{{ o.order_number }}</strong></td>
+            <td>
+              <div style="font-weight:600;">{{ o.customer_name }}</div>
+              <div style="font-size:.78rem;color:var(--text-muted);">{{ o.customer_phone }}</div>
+              <div style="font-size:.75rem;color:var(--text-muted);">{{ o.customer_address[:40] }}...</div>
+            </td>
+            <td style="font-size:.82rem;">
+              {% for item in o.items_parsed %}
+              <div>{{ item.name[:25] }} × {{ item.qty }}</div>
+              {% endfor %}
+            </td>
+            <td><strong style="color:var(--green-dark);">${{ "%.2f"|format(o.total_amount or 0) }}</strong></td>
+            <td style="font-size:.85rem;">{{ o.country }}</td>
+            <td><span class="status-badge status-{{ o.status }}">{{ o.status }}</span></td>
+            <td style="font-size:.78rem;color:var(--text-muted);">{{ o.created_at.strftime('%d %b %Y') }}<br>{{ o.created_at.strftime('%I:%M %p') }}</td>
+            <td>
+              <form class="inline-form" method="POST" action="/admin/orders/{{ o.id }}/status">
+                <select name="status" onchange="this.form.submit()" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border);font-size:.8rem;cursor:pointer;">
+                  <option value="pending"    {% if o.status=='pending'    %}selected{% endif %}>⏳ Pending</option>
+                  <option value="confirmed"  {% if o.status=='confirmed'  %}selected{% endif %}>✅ Confirmed</option>
+                  <option value="processing" {% if o.status=='processing' %}selected{% endif %}>⚙️ Processing</option>
+                  <option value="shipped"    {% if o.status=='shipped'    %}selected{% endif %}>🚚 Shipped</option>
+                  <option value="delivered"  {% if o.status=='delivered'  %}selected{% endif %}>🎉 Delivered</option>
+                  <option value="cancelled"  {% if o.status=='cancelled'  %}selected{% endif %}>❌ Cancelled</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:3rem;">No orders found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

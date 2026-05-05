@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ product.name }} – AICartHub</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo"><span class="logo-icon">🛒</span><div><div class="logo-text">AICartHub</div><span class="logo-sub">Smart Shopping, Powered by AI</span></div></a>
+    <div class="nav-links"><a href="/">Home</a><a href="/products">All Products</a></div>
+    <button class="nav-cart" onclick="toggleCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="section-inner">
+    <a href="/products" style="color:var(--green);font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-bottom:1.5rem;">← Back to Products</a>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:start;">
+      <div style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-radius:20px;height:420px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;">
+        {% if product.image_url %}
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" style="width:100%;height:100%;object-fit:cover;border-radius:20px;" onerror="this.style.display='none';document.getElementById('fallbackEmoji').style.display='flex'">
+        {% endif %}
+        <div id="fallbackEmoji" style="{% if product.image_url %}display:none;{% else %}display:flex;{% endif %}font-size:8rem;position:absolute;inset:0;align-items:center;justify-content:center;">{{ product.image_emoji }}</div>
+      </div>
+      <div>
+        <div style="font-size:.8rem;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem;">{{ product.category }}</div>
+        <h1 style="font-size:1.9rem;font-weight:800;color:var(--green-dark);margin-bottom:1.5rem;">{{ product.name }}</h1>
+        <div style="font-size:2.5rem;font-weight:800;color:var(--green-dark);margin-bottom:.25rem;">${{ "%.2f"|format(product.price) }}</div>
+        <div style="font-size:.9rem;color:var(--text-muted);margin-bottom:2rem;">per {{ product.unit }}</div>
+        <p style="line-height:1.7;color:var(--text-muted);margin-bottom:2rem;">{{ product.description }}</p>
+
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+          <div style="display:flex;align-items:center;gap:.75rem;background:#f5f5f5;border-radius:30px;padding:4px;">
+            <button onclick="changeLocalQty(-1)" style="width:36px;height:36px;border-radius:50%;border:none;background:white;font-size:1.2rem;cursor:pointer;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1)">−</button>
+            <span id="localQty" style="font-size:1.1rem;font-weight:700;min-width:30px;text-align:center;">1</span>
+            <button onclick="changeLocalQty(1)" style="width:36px;height:36px;border-radius:50%;border:none;background:white;font-size:1.2rem;cursor:pointer;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1)">+</button>
+          </div>
+          <div style="font-size:.9rem;color:var(--text-muted);">{{ product.unit }}</div>
+        </div>
+
+        <button onclick="addToCartDetail()" style="width:100%;background:var(--green);color:white;border:none;padding:15px;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;" onmouseover="this.style.background='var(--green-dark)'" onmouseout="this.style.background='var(--green)'">
+          🛒 Add to Cart
+        </button>
+        <button onclick="location.href='/checkout'" style="width:100%;background:var(--gold);color:white;border:none;padding:15px;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:.75rem;">
+          ⚡ Buy Now
+        </button>
+
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;">
+          <div style="font-size:.82rem;color:var(--text-muted);">✅ Quality Guaranteed</div>
+          <div style="font-size:.82rem;color:var(--text-muted);">🚚 Worldwide Shipping</div>
+          <div style="font-size:.82rem;color:var(--text-muted);">💳 Pay on Delivery</div>
+        </div>
+      </div>
+    </div>
+
+    {% if related %}
+    <div style="margin-top:4rem;">
+      <h3 style="font-size:1.4rem;font-weight:700;color:var(--green-dark);margin-bottom:1.5rem;">Related Products</h3>
+      <div class="product-grid">
+        {% for p in related %}
+        <div class="product-card" onclick="location.href='/product/{{ p.id }}'">
+          <div class="product-img">
+            {% if p.image_url %}<img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy" onerror="this.style.display='none'">
+            {% else %}<span class="fallback-emoji">{{ p.image_emoji }}</span>{% endif %}
+          </div>
+          <div class="product-body">
+            <div class="product-name">{{ p.name }}</div>
+            <div class="product-footer">
+              <div class="product-price">${{ "%.2f"|format(p.price) }} <span>/ {{ p.unit }}</span></div>
+              <button class="btn-add" onclick="event.stopPropagation(); addToCart({{ p.id }}, '{{ p.name }}', {{ p.price }}, '{{ p.unit }}', '{{ p.image_emoji }}')">Add +</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header"><h3>🛒 Your Cart</h3><button class="cart-close" onclick="toggleCart()">✕</button></div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+    <button class="btn-checkout" onclick="goToCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<script>
+let cart=JSON.parse(localStorage.getItem('acCart')||'[]');
+let localQty=1;
+function changeLocalQty(d){localQty=Math.max(1,localQty+d);document.getElementById('localQty').textContent=localQty;}
+function addToCartDetail(){addToCart({{ product.id }},'{{ product.name }}',{{ product.price }},'{{ product.unit }}','{{ product.image_emoji }}',localQty);}
+function addToCart(id,name,price,unit,emoji,qty=1){const e=cart.find(i=>i.id===id);if(e)e.qty+=qty;else cart.push({id,name,price,unit,emoji,qty});updateCartUI();toggleCart(true);}
+function updateCartUI(){const count=cart.reduce((s,i)=>s+i.qty,0);document.getElementById('cartCount').textContent=count;const items=document.getElementById('cartItems'),footer=document.getElementById('cartFooter'),total=cart.reduce((s,i)=>s+i.price*i.qty,0);if(!cart.length){items.innerHTML='<div class="cart-empty"><div class="empty-icon">🛒</div><p>Cart is empty</p></div>';footer.style.display='none';return;}footer.style.display='block';document.getElementById('cartTotal').textContent='$'+total.toFixed(2);items.innerHTML=cart.map((item,i)=>`<div class="cart-item"><div class="cart-item-emoji">${item.emoji}</div><div class="cart-item-info"><div class="cart-item-name">${item.name}</div><div class="cart-item-price">$${(item.price*item.qty).toFixed(2)}</div></div><div class="qty-control"><button class="qty-btn" onclick="changeQty(${i},-1)">−</button><span class="qty-val">${item.qty}</span><button class="qty-btn" onclick="changeQty(${i},1)">+</button></div></div>`).join('');localStorage.setItem('acCart',JSON.stringify(cart));}
+function changeQty(idx,delta){cart[idx].qty+=delta;if(cart[idx].qty<=0)cart.splice(idx,1);updateCartUI();}
+function toggleCart(fo){const s=document.getElementById('cartSidebar'),o=document.getElementById('cartOverlay'),open=s.classList.contains('open');if(fo===true||!open){s.classList.add('open');o.classList.add('open');}else{s.classList.remove('open');o.classList.remove('open');}}
+function goToCheckout(){if(!cart.length)return;localStorage.setItem('acCart',JSON.stringify(cart));window.location.href='/checkout';}
+updateCartUI();
+</script>
+</body>
+</html>

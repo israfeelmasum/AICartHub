@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Database (local only — don't expose real data)
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+server.log
+server_err.log
+
+# Environment variables
+.env.*.local
+
+# IDE / editors
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Data directory (if used for uploads/temp files)
+data/
+config.bat
+node_modules
